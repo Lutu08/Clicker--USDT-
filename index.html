@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto Clicker Pro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --premium: #fbbf24;
+            --crypto: #00d1b2;
+            --dark: #1e293b;
+            --darker: #0f172a;
+            --light: #f1f5f9;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, var(--darker), #1e1b4b);
+            color: var(--light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* HEADER FIJO */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 3px solid var(--primary);
+            padding: 15px;
+            z-index: 1000;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .stat-box {
+            text-align: center;
+            padding: 10px;
+            background: rgba(59, 130, 246, 0.1);
+            border-radius: 12px;
+            border: 2px solid rgba(59, 130, 246, 0.3);
+        }
+        
+        .stat-label {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .stat-value {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: var(--premium);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .stat-sub {
+            font-size: 0.75rem;
+            color: #cbd5e1;
+        }
+        
+        /* CONTENIDO PRINCIPAL */
+        .main-content {
+            padding: 100px 15px 100px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        /* BOTÓN DE CLICK CENTRAL */
+        .click-section {
+            text-align: center;
+            margin: 20px auto 40px;
+            padding: 20px;
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 25px;
+            border: 4px solid var(--warning);
+            box-shadow: 0 15px 35px rgba(245, 158, 11, 0.3);
+        }
+        
+        .click-button {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--warning), #d97706);
+            border: 8px solid white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            margin: 0 auto 25px;
+            transition: all 0.1s;
+            user-select: none;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4),
+                        inset 0 -10px 20px rgba(0, 0, 0, 0.3);
+            position: relative;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .click-button:active {
+            transform: scale(0.95);
+            animation: none;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3),
+                        inset 0 -5px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .click-icon {
+            font-size: 4rem;
+            color: white;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.3);
+        }
+        
+        .click-text {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.3);
+        }
+        
+        .click-power {
+            font-size: 1.2rem;
+            color: var(--secondary);
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        
+        .cps-display {
+            color: var(--crypto);
+            font-weight: bold;
+            margin: 15px 0;
+            font-size: 1rem;
+        }
+        
+        /* BOTONES DE MEJORA RÁPIDA */
+        .quick-upgrades {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 25px 0;
+        }
+        
+        .quick-btn {
+            padding: 15px;
+            border-radius: 15px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 1rem;
+        }
+        
+        .quick-btn-warning {
+            background: linear-gradient(135deg, var(--warning), #d97706);
+            color: white;
+        }
+        
+        .quick-btn-primary {
+            background: linear-gradient(135deg, var(--primary), #2563eb);
+            color: white;
+        }
+        
+        .quick-btn:active {
+            transform: translateY(-3px);
+        }
+        
+        /* TABS INFERIORES */
+        .tabs {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(30, 41, 59, 0.98);
+            backdrop-filter: blur(10px);
+            border-top: 3px solid var(--primary);
+            z-index: 1000;
+            display: flex;
+            padding: 12px 5px;
+        }
+        
+        .tab-btn {
+            flex: 1;
+            padding: 12px 8px;
+            border: none;
+            background: transparent;
+            color: #94a3b8;
+            font-size: 0.9rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-radius: 10px;
+        }
+        
+        .tab-btn.active {
+            color: var(--primary);
+            background: rgba(59, 130, 246, 0.1);
+        }
+        
+        .tab-icon {
+            font-size: 1.3rem;
+        }
+        
+        /* CONTENIDO DE TABS */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* GENERADORES */
+        .generators-container {
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 3px solid var(--secondary);
+        }
+        
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--secondary);
+        }
+        
+        .generators-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+        
+        @media (min-width: 600px) {
+            .generators-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        .generator-card {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(30, 41, 59, 0.8));
+            border-radius: 15px;
+            padding: 20px;
+            border: 2px solid rgba(16, 185, 129, 0.3);
+            transition: all 0.3s;
+        }
+        
+        .generator-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--secondary);
+        }
+        
+        .generator-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .generator-icon {
+            font-size: 2rem;
+            color: var(--secondary);
+        }
+        
+        .generator-name {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .generator-level {
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+        
+        .generator-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            margin: 10px 0;
+        }
+        
+        .generator-income {
+            color: var(--secondary);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .generator-cost {
+            color: var(--premium);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        /* MEJORAS CON GEMAS */
+        .upgrades-container {
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 3px solid var(--primary);
+        }
+        
+        .upgrades-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+        
+        .upgrade-card {
+            background: rgba(59, 130, 246, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            border: 2px solid rgba(59, 130, 246, 0.3);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .upgrade-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+        }
+        
+        .upgrade-card.purchased {
+            border-color: var(--secondary);
+            background: rgba(16, 185, 129, 0.1);
+        }
+        
+        .upgrade-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .upgrade-icon {
+            font-size: 1.8rem;
+            color: var(--primary);
+        }
+        
+        .upgrade-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .upgrade-cost {
+            color: var(--premium);
+            font-weight: bold;
+            font-size: 1.2rem;
+            text-align: center;
+            margin: 15px 0;
+        }
+        
+        /* TIENDA DE GEMAS */
+        .gems-container {
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 3px solid var(--premium);
+        }
+        
+        .gems-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        
+        .gem-card {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.15), rgba(245, 158, 11, 0.1));
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            border: 3px solid var(--premium);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .gem-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .gem-icon {
+            font-size: 2.5rem;
+            color: var(--premium);
+            margin-bottom: 15px;
+        }
+        
+        .gem-name {
+            font-size: 1rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 10px;
+        }
+        
+        .gem-price {
+            font-size: 1.3rem;
+            color: var(--premium);
+            font-weight: bold;
+            margin: 15px 0;
+        }
+        
+        /* RETIROS */
+        .withdraw-container {
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 100px;
+            border: 3px solid var(--crypto);
+        }
+        
+        .crypto-info {
+            background: rgba(0, 209, 178, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 2px solid var(--crypto);
+        }
+        
+        .withdraw-form {
+            margin: 20px 0;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid var(--crypto);
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            font-size: 1rem;
+            margin-bottom: 15px;
+        }
+        
+        /* BOTONES */
+        .btn {
+            padding: 15px 25px;
+            border-radius: 12px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 1rem;
+            width: 100%;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, var(--secondary), #059669);
+            color: white;
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning), #d97706);
+            color: white;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #2563eb);
+            color: white;
+        }
+        
+        .btn-premium {
+            background: linear-gradient(135deg, var(--premium), #f59e0b);
+            color: #1e293b;
+            font-weight: bold;
+        }
+        
+        .btn-crypto {
+            background: linear-gradient(135deg, var(--crypto), #00b89c);
+            color: white;
+        }
+        
+        .btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* NOTIFICACIONES */
+        .notification {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 15px 25px;
+            border-radius: 12px;
+            z-index: 1001;
+            display: none;
+            animation: slideDown 0.3s;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            max-width: 90%;
+            text-align: center;
+        }
+        
+        @keyframes slideDown {
+            from { transform: translate(-50%, -20px); opacity: 0; }
+            to { transform: translate(-50%, 0); opacity: 1; }
+        }
+        
+        .notification.success { background: var(--secondary); }
+        .notification.error { background: var(--danger); }
+        .notification.warning { background: var(--warning); }
+        .notification.info { background: var(--primary); }
+        .notification.premium { background: var(--premium); color: #1e293b; }
+        
+        /* ADMIN BUTTON */
+        .admin-btn {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            padding: 10px 15px;
+            background: rgba(139, 92, 246, 0.2);
+            color: #8b5cf6;
+            border: 2px solid #8b5cf6;
+            border-radius: 10px;
+            cursor: pointer;
+            z-index: 1001;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .click-button {
+                width: 180px;
+                height: 180px;
+            }
+            
+            .click-icon {
+                font-size: 3.5rem;
+            }
+            
+            .gems-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .header {
+                padding: 12px 10px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .header {
+                padding: 12px;
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .header .stat-box:last-child {
+                grid-column: span 2;
+                width: 50%;
+                margin: 0 auto;
+            }
+            
+            .stat-value {
+                font-size: 1.2rem;
+            }
+            
+            .click-button {
+                width: 160px;
+                height: 160px;
+            }
+            
+            .click-icon {
+                font-size: 3rem;
+            }
+            
+            .gems-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .quick-upgrades {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ADMIN BUTTON -->
+    <button class="admin-btn" onclick="window.location.href='admin.html'">
+        <i class="fas fa-crown"></i> Admin
+    </button>
+    
+    <!-- HEADER CON ESTADÍSTICAS -->
+    <div class="header">
+        <div class="stat-box">
+            <div class="stat-label">💰 Dinero</div>
+            <div class="stat-value" id="money">0</div>
+            <div class="stat-sub">+<span id="moneyPerSec">0</span>/s</div>
+        </div>
+        
+        <div class="stat-box">
+            <div class="stat-label">₿ Cripto</div>
+            <div class="stat-value" id="crypto">0.000000</div>
+            <div class="stat-sub">≈ $<span id="cryptoValue">0.00</span></div>
+        </div>
+        
+        <div class="stat-box">
+            <div class="stat-label">💎 Gemas</div>
+            <div class="stat-value" id="gems">0</div>
+            <div class="stat-sub">Nivel <span id="level">1</span></div>
+        </div>
+    </div>
+    
+    <!-- CONTENIDO PRINCIPAL -->
+    <div class="main-content">
+        <!-- SECCIÓN DE CLICK -->
+        <div class="click-section">
+            <h2 style="text-align: center; margin-bottom: 20px; color: var(--warning);">
+                ¡HAZ CLIC PARA GANAR!
+            </h2>
+            
+            <div class="click-button" id="clickBtn">
+                <i class="fas fa-mouse-pointer click-icon"></i>
+                <div class="click-text">CLICK</div>
+            </div>
+            
+            <div class="click-power">+<span id="clickPower">1</span> por Click</div>
+            <div class="cps-display" id="cpsDisplay">0 CPS</div>
+            
+            <div class="quick-upgrades">
+                <button class="quick-btn quick-btn-warning" onclick="buyClickUpgrade()">
+                    <i class="fas fa-arrow-up"></i>
+                    Mejorar Click (<span id="clickUpgradeCost">50</span>)
+                </button>
+                <button class="quick-btn quick-btn-primary" onclick="openTab('generadores')">
+                    <i class="fas fa-industry"></i>
+                    Ver Generadores
+                </button>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px;">
+                <div style="background: rgba(255,255,255,0.1); padding: 12px; border-radius: 12px; text-align: center;">
+                    <div style="font-size: 0.9rem; color: #94a3b8;">Total Clicks</div>
+                    <div style="font-size: 1.5rem; font-weight: bold;" id="totalClicks">0</div>
+                </div>
+                <div style="background: rgba(255,255,255,0.1); padding: 12px; border-radius: 12px; text-align: center;">
+                    <div style="font-size: 0.9rem; color: #94a3b8;">Poder Click</div>
+                    <div style="font-size: 1.5rem; font-weight: bold;" id="clickMultiplier">1x</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- TAB DE GENERADORES -->
+        <div id="generadores" class="tab-content active">
+            <div class="generators-container">
+                <h3 class="section-title">
+                    <i class="fas fa-industry"></i> Generadores Automáticos
+                </h3>
+                
+                <div class="generators-grid" id="generatorsGrid">
+                    <!-- Los generadores se cargan aquí -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- TAB DE MEJORAS -->
+        <div id="mejoras" class="tab-content">
+            <div class="upgrades-container">
+                <h3 class="section-title">
+                    <i class="fas fa-arrow-up"></i> Mejoras con Gemas
+                </h3>
+                
+                <div class="upgrades-grid" id="upgradesGrid">
+                    <!-- Las mejoras se cargan aquí -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- TAB DE TIENDA -->
+        <div id="tienda" class="tab-content">
+            <div class="gems-container">
+                <h3 class="section-title">
+                    <i class="fas fa-gem"></i> Tienda de Gemas
+                </h3>
+                
+                <div class="gems-grid" id="gemsGrid">
+                    <!-- Las ofertas de gemas se cargan aquí -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- TAB DE RETIROS -->
+        <div id="retiros" class="tab-content">
+            <div class="withdraw-container">
+                <h3 class="section-title">
+                    <i class="fas fa-wallet"></i> Retirar Dinero
+                </h3>
+                
+                <div class="crypto-info">
+                    <div style="font-size: 1.1rem; font-weight: bold; margin-bottom: 10px; color: var(--crypto);">
+                        💰 Saldo Disponible: $<span id="availableBalance">0.00</span>
+                    </div>
+                    <div style="font-size: 0.9rem; color: #94a3b8;">
+                        Mínimo para retiro: $5.00
+                    </div>
+                </div>
+                
+                <div class="withdraw-form">
+                    <input type="number" class="form-input" id="withdrawAmount" placeholder="Monto a retirar ($)" min="5" step="0.1">
+                    <select class="form-input" id="withdrawMethod">
+                        <option value="">Seleccionar método de pago</option>
+                        <option value="paypal">PayPal</option>
+                        <option value="binance">Binance</option>
+                        <option value="transferencia">Transferencia Bancaria</option>
+                        <option value="skrill">Skrill</option>
+                    </select>
+                    <input type="text" class="form-input" id="withdrawEmail" placeholder="Email o wallet">
+                    
+                    <button class="btn btn-crypto" onclick="requestWithdrawal()">
+                        <i class="fas fa-paper-plane"></i> Solicitar Retiro
+                    </button>
+                </div>
+                
+                <div style="margin-top: 30px; padding: 20px; background: rgba(255,255,255,0.05); border-radius: 15px;">
+                    <h4 style="color: var(--warning); margin-bottom: 15px;">
+                        <i class="fas fa-history"></i> Historial de Retiros
+                    </h4>
+                    <div id="withdrawalHistory" style="font-size: 0.9rem;">
+                        <div style="text-align: center; color: #94a3b8; padding: 20px;">
+                            No hay retiros aún
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- TABS INFERIORES -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="openTab('generadores')">
+            <i class="fas fa-industry tab-icon"></i>
+            <span>Generadores</span>
+        </button>
+        <button class="tab-btn" onclick="openTab('mejoras')">
+            <i class="fas fa-arrow-up tab-icon"></i>
+            <span>Mejoras</span>
+        </button>
+        <button class="tab-btn" onclick="openTab('tienda')">
+            <i class="fas fa-shopping-cart tab-icon"></i>
+            <span>Tienda</span>
+        </button>
+        <button class="tab-btn" onclick="openTab('retiros')">
+            <i class="fas fa-wallet tab-icon"></i>
+            <span>Retiros</span>
+        </button>
+    </div>
+    
+    <script>
+        // Variables del juego
+        let money = 0;
+        let crypto = 0;
+        let gems = 0;
+        let level = 1;
+        let totalClicks = 0;
+        let clickPower = 1;
+        let clickUpgradeCost = 50;
+        let moneyPerSecond = 0;
+        let cryptoValue = 50000; // Valor aproximado de BTC
+        
+        // Generadores
+        const generators = [
+            { id: 1, name: "Mineros Básicos", icon: "fas fa-server", level: 0, baseCost: 10, baseIncome: 0.1, income: 0, cost: 10 },
+            { id: 2, name: "Granjas de GPU", icon: "fas fa-microchip", level: 0, baseCost: 50, baseIncome: 0.5, income: 0, cost: 50 },
+            { id: 3, name: "ASIC Miners", icon: "fas fa-hdd", level: 0, baseCost: 250, baseIncome: 2.5, income: 0, cost: 250 },
+            { id: 4, name: "Nodos Validadores", icon: "fas fa-network-wired", level: 0, baseCost: 1000, baseIncome: 10, income: 0, cost: 1000 },
+            { id: 5, name: "Centro de Datos", icon: "fas fa-building", level: 0, baseCost: 5000, baseIncome: 50, income: 0, cost: 5000 },
+            { id: 6, name: "Red Blockchain", icon: "fas fa-globe", level: 0, baseCost: 25000, baseIncome: 250, income: 0, cost: 25000 }
+        ];
+        
+        // Mejoras
+        const upgrades = [
+            { id: 1, name: "Mouse Dorado", icon: "fas fa-mouse", description: "Doble dinero por click", cost: 100, purchased: false, multiplier: 2 },
+            { id: 2, name: "Tarjeta Gráfica RTX", icon: "fas fa-gamepad", description: "Triple crypto por click", cost: 250, purchased: false, multiplier: 3 },
+            { id: 3, name: "Cooler RGB", icon: "fas fa-fan", description: "+10% eficiencia generadores", cost: 500, purchased: false, multiplier: 1.1 },
+            { id: 4, name: "Fuente de Poder", icon: "fas fa-bolt", description: "Click automático cada 5s", cost: 1000, purchased: false },
+            { id: 5, name: "Antivirus Premium", icon: "fas fa-shield-alt", description: "Protege tus ganancias", cost: 2000, purchased: false }
+        ];
+        
+        // Ofertas de gemas
+        const gemOffers = [
+            { id: 1, name: "Paquete Básico", icon: "fas fa-gem", gems: 50, price: "$0.99", bonus: 0 },
+            { id: 2, name: "Paquete Plata", icon: "fas fa-gem", gems: 150, price: "$2.99", bonus: 10 },
+            { id: 3, name: "Paquete Oro", icon: "fas fa-crown", gems: 500, price: "$9.99", bonus: 50 },
+            { id: 4, name: "Paquete Platino", icon: "fas fa-gem", gems: 1200, price: "$19.99", bonus: 200 },
+            { id: 5, name: "Paquete Diamante", icon: "fas fa-gem", gems: 3000, price: "$49.99", bonus: 500 }
+        ];
+        
+        // Historial de retiros
+        let withdrawalHistory = [];
+        
+        // Inicializar juego
+        function initGame() {
+            loadGame();
+            updateUI();
+            loadGenerators();
+            loadUpgrades();
+            loadGemOffers();
+            updateWithdrawalHistory();
+            
+            // Iniciar loop del juego
+            setInterval(gameLoop, 100);
+            setInterval(saveGame, 30000); // Guardar cada 30 segundos
+            
+            // Auto-click si se tiene la mejora
+            if (upgrades[3].purchased) {
+                setInterval(autoClick, 5000);
+            }
+        }
+        
+        // Loop principal del juego
+        function gameLoop() {
+            // Generar ingresos automáticos
+            let totalIncome = 0;
+            generators.forEach(gen => {
+                if (gen.level > 0) {
+                    const income = gen.income;
+                    money += income / 10; // Dividido por 10 porque se ejecuta 10 veces por segundo
+                    totalIncome += income;
+                }
+            });
+            
+            moneyPerSecond = totalIncome;
+            
+            // Actualizar cripto basado en generadores
+            if (moneyPerSecond > 0) {
+                crypto += (moneyPerSecond * 0.000001) / 10;
+            }
+            
+            updateUI();
+        }
+        
+        // Auto-click
+        function autoClick() {
+            if (upgrades[3].purchased) {
+                handleClick();
+            }
+        }
+        
+        // Manejar click
+        function handleClick() {
+            money += clickPower;
+            crypto += 0.000001 * clickPower;
+            totalClicks++;
+            
+            // Actualizar UI inmediatamente
+            updateUI();
+            
+            // Efecto visual
+            const clickBtn = document.getElementById('clickBtn');
+            clickBtn.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                clickBtn.style.transform = 'scale(1)';
+            }, 100);
+            
+            // Posible drop de gema (1% de chance)
+            if (Math.random() < 0.01) {
+                gems++;
+                showNotification('¡Encontraste una gema! 💎', 'premium');
+                updateUI();
+            }
+        }
+        
+        // Comprar mejora de click
+        function buyClickUpgrade() {
+            if (money >= clickUpgradeCost) {
+                money -= clickUpgradeCost;
+                clickPower++;
+                clickUpgradeCost = Math.floor(clickUpgradeCost * 1.5);
+                showNotification('¡Click mejorado! 🚀', 'success');
+                updateUI();
+            } else {
+                showNotification('¡No tienes suficiente dinero! 💸', 'error');
+            }
+        }
+        
+        // Comprar generador
+        function buyGenerator(id) {
+            const generator = generators.find(g => g.id === id);
+            if (!generator) return;
+            
+            if (money >= generator.cost) {
+                money -= generator.cost;
+                generator.level++;
+                generator.income = generator.baseIncome * generator.level;
+                
+                // Aplicar mejora de eficiencia si se tiene
+                const efficiencyUpgrade = upgrades.find(u => u.id === 3);
+                if (efficiencyUpgrade && efficiencyUpgrade.purchased) {
+                    generator.income *= efficiencyUpgrade.multiplier;
+                }
+                
+                generator.cost = Math.floor(generator.baseCost * Math.pow(1.15, generator.level));
+                showNotification(`¡${generator.name} comprado! 🏭`, 'success');
+                loadGenerators();
+                updateUI();
+            } else {
+                showNotification('¡No tienes suficiente dinero! 💸', 'error');
+            }
+        }
+        
+        // Comprar mejora
+        function buyUpgrade(id) {
+            const upgrade = upgrades.find(u => u.id === id);
+            if (!upgrade || upgrade.purchased) return;
+            
+            if (gems >= upgrade.cost) {
+                gems -= upgrade.cost;
+                upgrade.purchased = true;
+                
+                // Aplicar efectos de mejora
+                if (upgrade.multiplier) {
+                    if (upgrade.id === 1) {
+                        clickPower *= upgrade.multiplier;
+                    } else if (upgrade.id === 3) {
+                        // Recalcular ingresos de generadores
+                        generators.forEach(gen => {
+                            if (gen.level > 0) {
+                                gen.income = gen.baseIncome * gen.level * upgrade.multiplier;
+                            }
+                        });
+                        loadGenerators();
+                    }
+                }
+                
+                showNotification(`¡${upgrade.name} comprado! ✨`, 'success');
+                loadUpgrades();
+                updateUI();
+                
+                // Si es la mejora de auto-click
+                if (upgrade.id === 4) {
+                    setInterval(autoClick, 5000);
+                }
+            } else {
+                showNotification('¡No tienes suficientes gemas! 💎', 'error');
+            }
+        }
+        
+        // Solicitar retiro
+        function requestWithdrawal() {
+            const amount = parseFloat(document.getElementById('withdrawAmount').value);
+            const method = document.getElementById('withdrawMethod').value;
+            const email = document.getElementById('withdrawEmail').value;
+            
+            if (!amount || amount < 5) {
+                showNotification('Monto mínimo: $5.00', 'warning');
+                return;
+            }
+            
+            if (amount > money) {
+                showNotification('Saldo insuficiente', 'error');
+                return;
+            }
+            
+            if (!method) {
+                showNotification('Selecciona un método de pago', 'warning');
+                return;
+            }
+            
+            if (!email) {
+                showNotification('Ingresa tu email o wallet', 'warning');
+                return;
+            }
+            
+            // Simular retiro
+            money -= amount;
+            
+            const withdrawal = {
+                id: Date.now(),
+                amount: amount,
+                method: method,
+                email: email,
+                date: new Date().toLocaleDateString(),
+                status: 'pending'
+            };
+            
+            withdrawalHistory.unshift(withdrawal);
+            updateWithdrawalHistory();
+            
+            showNotification(`Retiro de $${amount.toFixed(2)} solicitado 📤`, 'info');
+            
+            // Limpiar formulario
+            document.getElementById('withdrawAmount').value = '';
+            document.getElementById('withdrawMethod').value = '';
+            document.getElementById('withdrawEmail').value = '';
+            
+            updateUI();
+            saveGame();
+        }
+        
+        // Actualizar historial de retiros
+        function updateWithdrawalHistory() {
+            const historyDiv = document.getElementById('withdrawalHistory');
+            
+            if (withdrawalHistory.length === 0) {
+                historyDiv.innerHTML = `
+                    <div style="text-align: center; color: #94a3b8; padding: 20px;">
+                        No hay retiros aún
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '';
+            withdrawalHistory.slice(0, 5).forEach(withdrawal => {
+                const statusColor = withdrawal.status === 'completed' ? 'var(--secondary)' : 
+                                  withdrawal.status === 'pending' ? 'var(--warning)' : 'var(--danger)';
+                html += `
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <div>
+                            <div style="font-weight: bold;">$${withdrawal.amount.toFixed(2)}</div>
+                            <div style="font-size: 0.8rem; color: #94a3b8;">${withdrawal.method} • ${withdrawal.date}</div>
+                        </div>
+                        <div style="color: ${statusColor}; font-weight: bold; font-size: 0.9rem;">
+                            ${withdrawal.status === 'completed' ? '✓ Completado' : 
+                              withdrawal.status === 'pending' ? '⏳ Pendiente' : '✗ Rechazado'}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            historyDiv.innerHTML = html;
+        }
+        
+        // Abrir tab
+        function openTab(tabName) {
+            // Ocultar todos los tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Mostrar tab seleccionado
+            document.getElementById(tabName).classList.add('active');
+            
+            // Actualizar botones
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            event.currentTarget.classList.add('active');
+        }
+        
+        // Cargar generadores
+        function loadGenerators() {
+            const grid = document.getElementById('generatorsGrid');
+            let html = '';
+            
+            generators.forEach(gen => {
+                const canAfford = money >= gen.cost;
+                html += `
+                    <div class="generator-card">
+                        <div class="generator-header">
+                            <i class="${gen.icon} generator-icon"></i>
+                            <div>
+                                <div class="generator-name">${gen.name}</div>
+                                <div class="generator-level">Nivel ${gen.level}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="generator-stats">
+                            <div>Ingreso:</div>
+                            <div class="generator-income">$${gen.income.toFixed(2)}/s</div>
+                        </div>
+                        
+                        <div class="generator-stats">
+                            <div>Costo:</div>
+                            <div class="generator-cost">$${gen.cost.toFixed(2)}</div>
+                        </div>
+                        
+                        <button class="btn ${canAfford ? 'btn-success' : 'btn-warning'}" 
+                                onclick="buyGenerator(${gen.id})"
+                                ${!canAfford ? 'disabled' : ''}>
+                            <i class="fas fa-shopping-cart"></i>
+                            ${gen.level === 0 ? 'Comprar' : 'Mejorar'}
+                        </button>
+                    </div>
+                `;
+            });
+            
+            grid.innerHTML = html;
+        }
+        
+        // Cargar mejoras
+        function loadUpgrades() {
+            const grid = document.getElementById('upgradesGrid');
+            let html = '';
+            
+            upgrades.forEach(upgrade => {
+                const canAfford = gems >= upgrade.cost;
+                html += `
+                    <div class="upgrade-card ${upgrade.purchased ? 'purchased' : ''}" 
+                         onclick="${!upgrade.purchased && canAfford ? `buyUpgrade(${upgrade.id})` : ''}">
+                        <div class="upgrade-header">
+                            <i class="${upgrade.icon} upgrade-icon"></i>
+                            <div>
+                                <div class="upgrade-title">${upgrade.name}</div>
+                                <div style="font-size: 0.9rem; color: #94a3b8;">${upgrade.description}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="upgrade-cost">
+                            ${upgrade.purchased ? '✓ Comprado' : `${upgrade.cost} 💎`}
+                        </div>
+                        
+                        ${!upgrade.purchased ? `
+                            <button class="btn ${canAfford ? 'btn-primary' : 'btn-warning'}" 
+                                    onclick="buyUpgrade(${upgrade.id})"
+                                    ${!canAfford ? 'disabled' : ''}>
+                                <i class="fas fa-shopping-cart"></i> Comprar
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+            });
+            
+            grid.innerHTML = html;
+        }
+        
+        // Cargar ofertas de gemas
+        function loadGemOffers() {
+            const grid = document.getElementById('gemsGrid');
+            let html = '';
+            
+            gemOffers.forEach(offer => {
+                html += `
+                    <div class="gem-card" onclick="buyGems(${offer.id})">
+                        <i class="${offer.icon} gem-icon"></i>
+                        <div class="gem-name">${offer.name}</div>
+                        <div style="font-size: 0.9rem; color: #94a3b8;">
+                            ${offer.gems} Gemas
+                            ${offer.bonus > 0 ? `+ ${offer.bonus} extra` : ''}
+                        </div>
+                        <div class="gem-price">${offer.price}</div>
+                        <button class="btn btn-premium">
+                            <i class="fas fa-bolt"></i> Comprar Ahora
+                        </button>
+                    </div>
+                `;
+            });
+            
+            grid.innerHTML = html;
+        }
+        
+        // Comprar gemas (simulado)
+        function buyGems(id) {
+            showNotification('Función de compra en desarrollo 💳', 'info');
+        }
+        
+        // Actualizar UI
+        function updateUI() {
+            // Actualizar estadísticas
+            document.getElementById('money').textContent = money.toFixed(2);
+            document.getElementById('crypto').textContent = crypto.toFixed(6);
+            document.getElementById('gems').textContent = gems;
+            document.getElementById('level').textContent = level;
+            document.getElementById('moneyPerSec').textContent = moneyPerSecond.toFixed(2);
+            document.getElementById('cryptoValue').textContent = (crypto * cryptoValue).toFixed(2);
+            
+            // Actualizar sección de click
+            document.getElementById('clickPower').textContent = clickPower;
+            document.getElementById('clickUpgradeCost').textContent = clickUpgradeCost;
+            document.getElementById('totalClicks').textContent = totalClicks;
+            document.getElementById('clickMultiplier').textContent = clickPower + 'x';
+            document.getElementById('cpsDisplay').textContent = `${moneyPerSecond.toFixed(1)} CPS`;
+            document.getElementById('availableBalance').textContent = money.toFixed(2);
+            
+            // Actualizar nivel basado en dinero
+            const newLevel = Math.floor(Math.log10(money + 1)) + 1;
+            if (newLevel > level) {
+                level = newLevel;
+                showNotification(`¡Subiste al nivel ${level}! 🎉`, 'premium');
+            }
+        }
+        
+        // Mostrar notificación
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.display = 'block';
+            }, 10);
+            
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translate(-50%, -20px)';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+        
+        // Guardar juego
+        function saveGame() {
+            const gameData = {
+                money,
+                crypto,
+                gems,
+                level,
+                totalClicks,
+                clickPower,
+                clickUpgradeCost,
+                generators,
+                upgrades,
+                withdrawalHistory,
+                lastSave: Date.now()
+            };
+            
+            localStorage.setItem('cryptoClickerSave', JSON.stringify(gameData));
+        }
+        
+        // Cargar juego
+        function loadGame() {
+            const saved = localStorage.getItem('cryptoClickerSave');
+            if (saved) {
+                try {
+                    const gameData = JSON.parse(saved);
+                    
+                    money = gameData.money || 0;
+                    crypto = gameData.crypto || 0;
+                    gems = gameData.gems || 0;
+                    level = gameData.level || 1;
+                    totalClicks = gameData.totalClicks || 0;
+                    clickPower = gameData.clickPower || 1;
+                    clickUpgradeCost = gameData.clickUpgradeCost || 50;
+                    
+                    if (gameData.generators) {
+                        generators = gameData.generators.map(savedGen => {
+                            const baseGen = generators.find(g => g.id === savedGen.id);
+                            return { ...baseGen, ...savedGen };
+                        });
+                    }
+                    
+                    if (gameData.upgrades) {
+                        upgrades = gameData.upgrades.map(savedUpgrade => {
+                            const baseUpgrade = upgrades.find(u => u.id === savedUpgrade.id);
+                            return { ...baseUpgrade, ...savedUpgrade };
+                        });
+                    }
+                    
+                    withdrawalHistory = gameData.withdrawalHistory || [];
+                    
+                    showNotification('Juego cargado exitosamente 💾', 'success');
+                } catch (e) {
+                    console.error('Error cargando juego:', e);
+                }
+            }
+        }
+        
+        // Resetear juego
+        function resetGame() {
+            if (confirm('¿Estás seguro de resetear tu progreso? Esto no se puede deshacer.')) {
+                localStorage.removeItem('cryptoClickerSave');
+                location.reload();
+            }
+        }
+        
+        // Inicializar al cargar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            // Asignar evento de click
+            document.getElementById('clickBtn').addEventListener('click', handleClick);
+            
+            // Iniciar juego
+            initGame();
+            
+            // Agregar botón de reset (para debug)
+            const resetBtn = document.createElement('button');
+            resetBtn.innerHTML = '<i class="fas fa-redo"></i>';
+            resetBtn.style.position = 'fixed';
+            resetBtn.style.bottom = '60px';
+            resetBtn.style.right = '10px';
+            resetBtn.style.padding = '10px';
+            resetBtn.style.background = 'rgba(239,68,68,0.2)';
+            resetBtn.style.color = 'var(--danger)';
+            resetBtn.style.border = '2px solid var(--danger)';
+            resetBtn.style.borderRadius = '50%';
+            resetBtn.style.cursor = 'pointer';
+            resetBtn.style.zIndex = '1001';
+            resetBtn.onclick = resetGame;
+            document.body.appendChild(resetBtn);
+        });
+    </script>
+</body>
+</html>
